@@ -1,0 +1,760 @@
+-- SERVICES ROBLOX
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local LocalizationService = game:GetService("LocalizationService")
+
+-- NETTOYAGE DES ANCIENS ÉLÉMENTS
+if CoreGui:FindFirstChild("MrBlahaj_MinimalPiano") then CoreGui.MrBlahaj_MinimalPiano:Destroy() end
+if CoreGui:FindFirstChild("MrBlahaj_ToggleButton") then CoreGui.MrBlahaj_ToggleButton:Destroy() end
+if CoreGui:FindFirstChild("MrBlahaj_LoadingScreen") then CoreGui.MrBlahaj_LoadingScreen:Destroy() end
+
+-- SYSTEME DE DÉTECTION ET TRADUCTION DE LA LANGUE SÉCURISÉ
+local playerLocale = "en"
+pcall(function()
+    playerLocale = LocalizationService.RobloxLocaleId:sub(1, 2):lower()
+end)
+
+local translations = {
+    fr = {
+        title = "🎀 SAKURA PIANO byShido", search = "✨ Cherche une douce mélodie... 🌸",
+        allTab = "🐾 TOUTES", favTab = "💖 FAVORIS", updateTab = "🔄 MAJ", creditTab = "🌸 CREDITS",
+        configTitle = "🎀 CONFIGURATION 🎀", shortcut = "🐾 RACCOURCI MENU :", preset = "🧁 PRESET STYLE :", 
+        radius = "🍡 ARRONDI BORDURES :", thickness = "🥛 ÉPAISSEUR CONTOUR :", restore = "🌸 RESTAURER LE STYLE INITIAL",
+        mobileBtn = "🐾 BOUTON MOBILE :", locked = "🔒 STATUT : BLOQUÉ", unlocked = "🔓 STATUT : MOVIBLE",
+        save = "💾 SAUVEGARDER MA CONFIG 💖", saved = "✨ CONFIG SAUVEGARDÉE ! ✨", loading = "Chargement...",
+        updatesContent = "🌸 MISES À JOUR 🌸\n\n• v1.2 : Fix de l'écran de chargement & animation.\n• v1.2 : Indicateur de redimensionnement clair (◢).\n• v1.2 : Nouveaux onglets MAJ & Crédits.\n• v1.1 : Sécurisation anti-crash de la langue.\n• v1.0 : Sortie initiale !",
+        creditsContent = "💖 CRÉDITS 💖\n\n• Script Principal : byShido\n• Interface & Thèmes : Concept Sakura\n• Optimisations : Ton Assistant IA préféré ✨\n\nMerci de jouer et de partager vos douces mélodies ! 🧁"
+    },
+    en = {
+        title = "🎀 SAKURA PIANO byShido", search = "✨ Search for a sweet melody... 🌸",
+        allTab = "🐾 ALL", favTab = "💖 FAVS", updateTab = "🔄 UPDATES", creditTab = "🌸 CREDITS",
+        configTitle = "🎀 SETTINGS 🎀", shortcut = "🐾 MENU SHORTCUT :", preset = "🧁 STYLE PRESET :", 
+        radius = "🍡 BORDER RADIUS :", thickness = "🥛 STROKE THICKNESS :", restore = "🌸 RESTORE INITIAL STYLE",
+        mobileBtn = "🐾 MOBILE BUTTON :", locked = "🔒 STATUS: LOCKED", unlocked = "🔓 STATUS: MOVABLE",
+        save = "💾 SAVE MY CONFIG 💖", saved = "✨ CONFIG SAVED! ✨", loading = "Loading...",
+        updatesContent = "🌸 UPDATES 🌸\n\n• v1.2 : Fixed loading screen & animation.\n• v1.2 : Added clear resize indicator (◢).\n• v1.2 : Added Update & Credits tabs.\n• v1.1 : Secured language detection.\n• v1.0 : Initial release!",
+        creditsContent = "💖 CREDITS 💖\n\n• Main Script : byShido\n• UI & Themes : Sakura Concept\n• Optimizations : Your favorite AI Assistant ✨\n\nThank you for playing and sharing your sweet melodies! 🧁"
+    },
+    es = {
+        title = "🎀 SAKURA PIANO byShido", search = "✨ Busca una dulce melodía... 🌸",
+        allTab = "🐾 TODAS", favTab = "💖 FAVS", updateTab = "🔄 MAJ", creditTab = "🌸 CREDITS",
+        configTitle = "🎀 CONFIGURACIÓN 🎀", shortcut = "🐾 ACCESO MENÚ :", preset = "🧁 PRESET ESTILO :", 
+        radius = "🍡 BORDE REDONDEADO :", thickness = "🥛 ESPESOR BORDE :", restore = "🌸 RESTAURAR ESTILO INICIAL",
+        mobileBtn = "🐾 BOTÓN MÓVIL :", locked = "🔒 ESTADO: BLOQUEADO", unlocked = "🔓 ESTADO: MOVIBLE",
+        save = "💾 GUARDAR CONFIG 💖", saved = "✨ ¡CONFIG GUARDADA! ✨", loading = "Cargando...",
+        updatesContent = "🌸 ACTUALIZACIONES 🌸\n\n• v1.2 : Corrección de pantalla de carga.\n• v1.2 : Indicador de cambio de tamaño (◢).\n• v1.2 : Pestañas de Actualizaciones y Créditos.\n• v1.1 : Detección de idioma segura.\n• v1.0 : ¡Lanzamiento inicial!",
+        creditsContent = "💖 CRÉDITOS 💖\n\n• Script Principal : byShido\n• Diseño e IU : Concepto Sakura\n• Optimizaciones : Tu Asistente IA favorito ✨\n\n¡Gracias por jugar y compartir melodías! 🧁"
+    },
+    ko = {
+        title = "🎀 SAKURA PIANO byShido", search = "✨ 달콤한 멜로디를 검색해보세요... 🌸",
+        allTab = "🐾 전체", favTab = "💖 즐겨찾기", updateTab = "🔄 업데이트", creditTab = "🌸 크레딧",
+        configTitle = "🎀 설정 🎀", shortcut = "🐾 메뉴 단축키 :", preset = "🧁 스타일 프리셋 :", 
+        radius = "🍡 테두리 반경 :", thickness = "🥛 테두리 두께 :", restore = "🌸 초기 스타일 복원",
+        mobileBtn = "🐾 모바일 버튼 :", locked = "🔒 상태: 잠금", unlocked = "🔓 상태: 이동 가능",
+        save = "💾 설정 저장 💖", saved = "✨ 설정 저장됨! ✨", loading = "로딩 중...",
+        updatesContent = "🌸 업데이트 정보 🌸\n\n• v1.2 : 로딩 화면 및 고양이 발 애니메이션 수정.\n• v1.2 : 명확한 크기 조정 표시기 추가 (◢).\n• v1.2 : 업데이트 및 크레딧 탭 추가.\n• v1.1 : 안전한 언어 감지 지원.\n• v1.0 : 최초 출시 완료!",
+        creditsContent = "💖 크레딧 💖\n\n• 메인 스크립트 : byShido\n• UI & 디자인 : Sakura 컨셉\n• 최적화 : 가장 좋아하는 AI 어시스턴트 ✨\n\n사쿠라 피아노를 이용해 주셔서 감사합니다! 🧁"
+    }
+}
+local lang = translations[playerLocale] or translations["en"]
+
+-- PARAMÈTRES ET CONFIGURATION DE BASE
+local currentMenuKey = Enum.KeyCode.M
+local bindingMenu = false
+local currentTab = "All"
+local MIN_WIDTH, MIN_HEIGHT = 220, 310
+local CUTE_FONT = Enum.Font.FredokaOne
+
+-- PRESETS DE THEMES DISPONIBLES
+local Presets = {
+    [1] = {
+        Name = "🎀 SAKURA BLOSSOM 🐱", MainAccent = {255, 120, 160}, BgStart = {255, 250, 252}, BgEnd = {255, 215, 225},
+        TextColor = {85, 30, 48}, ButtonBg = {255, 235, 240}, SeparatorColor = {255, 180, 195}, IsDark = false
+    },
+    [2] = {
+        Name = "🌌 CYBER NEON", MainAccent = {0, 190, 255}, BgStart = {12, 12, 18}, BgEnd = {20, 15, 30},
+        TextColor = {255, 255, 255}, ButtonBg = {25, 22, 35}, SeparatorColor = {40, 40, 60}, IsDark = true
+    },
+    [3] = {
+        Name = "🖤 MINIMAL DARK", MainAccent = {200, 200, 200}, BgStart = {15, 15, 15}, BgEnd = {15, 15, 15},
+        TextColor = {240, 240, 240}, ButtonBg = {24, 24, 24}, SeparatorColor = {40, 40, 40}, IsDark = true
+    },
+    [4] = {
+        Name = "🌿 FRESH MINT", MainAccent = {46, 204, 113}, BgStart = {245, 253, 248}, BgEnd = {210, 245, 225},
+        TextColor = {25, 75, 45}, ButtonBg = {230, 250, 238}, SeparatorColor = {180, 225, 200}, IsDark = false
+    }
+}
+
+local config = {
+    favorites = {}, currentPresetIdx = 1, borderRadius = 16, strokeThickness = 1.5,
+    buttonLocked = true, buttonPos = {0, 15, 0.5, -21}, menuKey = "M"
+}
+local configFilePath = "PianoConfig.json"
+local mobileLockBtnSetting = nil 
+
+local themeRegistry = {
+    MainFrames = {}, Buttons = {}, Texts = {}, Corners = {}, Strokes = {}, Gradients = {}, Separators = {}, ResizeGrips = {}
+}
+
+local allTab, favTab, updateTab, creditTab, searchBox, scroll, updateFrame, creditFrame = nil, nil, nil, nil, nil, nil, nil, nil
+local buttonsList = {}
+
+local function filterSongs()
+    if not searchBox then return end
+    local filter = searchBox.Text:lower()
+    local p = Presets[config.currentPresetIdx]
+    local accentColor = Color3.fromRGB(p.MainAccent[1], p.MainAccent[2], p.MainAccent[3])
+    local txtColor = Color3.fromRGB(p.TextColor[1], p.TextColor[2], p.TextColor[3])
+    
+    if allTab then allTab.TextColor3 = (currentTab == "All") and accentColor or txtColor end
+    if favTab then favTab.TextColor3 = (currentTab == "Fav") and accentColor or txtColor end
+    if updateTab then updateTab.TextColor3 = (currentTab == "Update") and accentColor or txtColor end
+    if creditTab then creditTab.TextColor3 = (currentTab == "Credit") and accentColor or txtColor end
+
+    if currentTab == "All" or currentTab == "Fav" then
+        searchBox.Visible = true
+        scroll.Visible = true
+        updateFrame.Visible = false
+        creditFrame.Visible = false
+        for _, item in ipairs(buttonsList) do
+            local matchesSearch = string.find(item.name, filter) ~= nil
+            local isFav = table.find(config.favorites, item.rawName) ~= nil
+            if currentTab == "All" then item.button.Visible = matchesSearch else item.button.Visible = matchesSearch and isFav end
+        end
+    elseif currentTab == "Update" then
+        searchBox.Visible = false
+        scroll.Visible = false
+        updateFrame.Visible = true
+        creditFrame.Visible = false
+    elseif currentTab == "Credit" then
+        searchBox.Visible = false
+        scroll.Visible = false
+        updateFrame.Visible = false
+        creditFrame.Visible = true
+    end
+end
+
+local function applyTheme()
+    local p = Presets[config.currentPresetIdx]
+    local accentColor = Color3.fromRGB(p.MainAccent[1], p.MainAccent[2], p.MainAccent[3])
+    local bgStartColor = Color3.fromRGB(p.BgStart[1], p.BgStart[2], p.BgStart[3])
+    local bgEndColor = Color3.fromRGB(p.BgEnd[1], p.BgEnd[2], p.BgEnd[3])
+    local txtColor = Color3.fromRGB(p.TextColor[1], p.TextColor[2], p.TextColor[3])
+    local btnBgColor = Color3.fromRGB(p.ButtonBg[1], p.ButtonBg[2], p.ButtonBg[3])
+    local sepColor = Color3.fromRGB(p.SeparatorColor[1], p.SeparatorColor[2], p.SeparatorColor[3])
+    local radius = UDim.new(0, config.borderRadius)
+    local thickness = config.strokeThickness
+
+    for _, f in ipairs(themeRegistry.MainFrames) do if f and f.Parent then f.BackgroundColor3 = bgStartColor end end
+    for _, g in ipairs(themeRegistry.Gradients) do if g and g.Parent then g.Color = ColorSequence.new(bgStartColor, bgEndColor) end end
+    for _, b in ipairs(themeRegistry.Buttons) do if b and b.Parent then b.BackgroundColor3 = btnBgColor end end
+    for _, t in ipairs(themeRegistry.Texts) do if t and t.Parent then t.TextColor3 = txtColor end end
+    for _, c in ipairs(themeRegistry.Corners) do if c and c.Parent then c.CornerRadius = radius end end
+    for _, s in ipairs(themeRegistry.Separators) do if s and s.Parent then s.BackgroundColor3 = sepColor end end
+    for _, r in ipairs(themeRegistry.ResizeGrips) do if r and r.Parent then r.TextColor3 = accentColor end end
+    for _, s in ipairs(themeRegistry.Strokes) do
+        if s and s.Parent then s.Color = accentColor; s.Thickness = thickness; s.Transparency = p.IsDark and 0.8 or 0.6 end
+    end
+    filterSongs()
+end
+
+if isfile(configFilePath) then
+    local success, result = pcall(function() return HttpService:JSONDecode(readfile(configFilePath)) end)
+    if success and type(result) == "table" then 
+        for k, v in pairs(result) do config[k] = v end
+        if config.menuKey then currentMenuKey = Enum.KeyCode[config.menuKey] end
+    end
+end
+local function saveConfig() writefile(configFilePath, HttpService:JSONEncode(config)) end
+
+-- ==========================================
+-- 🎀 ÉCRAN DE CHARGEMENT ULTRA SÉCURISÉ 🎀
+-- ==========================================
+local loadGui = Instance.new("ScreenGui")
+loadGui.Name = "MrBlahaj_LoadingScreen"
+loadGui.DisplayOrder = 999999999
+loadGui.IgnoreGuiInset = true
+loadGui.Parent = CoreGui
+
+local loadFrame = Instance.new("Frame")
+loadFrame.Size = UDim2.new(1, 0, 1, 0)
+loadFrame.BorderSizePixel = 0
+loadFrame.Parent = loadGui
+
+local loadGradient = Instance.new("UIGradient", loadFrame)
+loadGradient.Rotation = 45
+loadGradient.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 182, 193))
+
+local shidoText = Instance.new("TextLabel")
+shidoText.Size = UDim2.new(1, 0, 0, 60)
+shidoText.Position = UDim2.new(0.5, 0, 0.4, 0)
+shidoText.AnchorPoint = Vector2.new(0.5, 0.5)
+shidoText.BackgroundTransparency = 1
+shidoText.Text = "ByShido"
+shidoText.Font = CUTE_FONT
+shidoText.TextSize = 50
+shidoText.TextColor3 = Color3.fromRGB(255, 64, 129)
+shidoText.Parent = loadFrame
+
+local shidoShadow = shidoText:Clone()
+shidoShadow.Position = UDim2.new(0.5, 3, 0.4, 3)
+shidoShadow.TextColor3 = Color3.fromRGB(255, 230, 235)
+shidoShadow.ZIndex = shidoText.ZIndex - 1
+shidoShadow.Parent = loadFrame
+
+local loadingLabel = Instance.new("TextLabel")
+loadingLabel.Size = UDim2.new(1, 0, 0, 20)
+loadingLabel.Position = UDim2.new(0.5, 0, 0.4, 45)
+loadingLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+loadingLabel.BackgroundTransparency = 1
+loadingLabel.Text = lang.loading
+loadingLabel.Font = CUTE_FONT
+loadingLabel.TextSize = 14
+loadingLabel.TextColor3 = Color3.fromRGB(130, 80, 95)
+loadingLabel.Parent = loadFrame
+
+local barBg = Instance.new("Frame")
+barBg.Size = UDim2.new(0, 220, 0, 8)
+barBg.Position = UDim2.new(0.5, 0, 0.5, 20)
+barBg.AnchorPoint = Vector2.new(0.5, 0.5)
+barBg.BackgroundColor3 = Color3.fromRGB(255, 230, 235)
+barBg.BorderSizePixel = 0
+barBg.Parent = loadFrame
+Instance.new("UICorner", barBg).CornerRadius = UDim.new(0, 4)
+
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0, 0, 1, 0)
+barFill.BackgroundColor3 = Color3.fromRGB(255, 64, 129)
+barFill.BorderSizePixel = 0
+barFill.Parent = barBg
+Instance.new("UICorner", barFill).CornerRadius = UDim.new(0, 4)
+
+local catPaw = Instance.new("TextLabel")
+catPaw.Size = UDim2.new(0, 30, 0, 30)
+catPaw.Position = UDim2.new(0.5, -110, 0.5, 12)
+catPaw.AnchorPoint = Vector2.new(0.5, 1)
+catPaw.BackgroundTransparency = 1
+catPaw.Text = "🐾"
+catPaw.TextSize = 22
+catPaw.TextColor3 = Color3.fromRGB(255, 64, 129)
+catPaw.Parent = loadFrame
+
+local duration = 3
+
+TweenService:Create(barFill, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Size = UDim2.new(1, 0, 1, 0)}):Play()
+TweenService:Create(catPaw, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Position = UDim2.new(0.5, 110, 0.5, 12)}):Play()
+
+task.spawn(function()
+    local stopTime = tick() + duration
+    while tick() < stopTime and catPaw and catPaw.Parent do
+        catPaw.Rotation = 15
+        task.wait(0.15)
+        if tick() >= stopTime then break end
+        catPaw.Rotation = -15
+        task.wait(0.15)
+    end
+end)
+
+task.wait(duration)
+
+pcall(function()
+    TweenService:Create(loadFrame, TweenInfo.new(0.4, Enum.EasingStyle.QuadIn), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(shidoText, TweenInfo.new(0.3, Enum.EasingStyle.QuadIn), {TextTransparency = 1}):Play()
+    TweenService:Create(shidoShadow, TweenInfo.new(0.3, Enum.EasingStyle.QuadIn), {TextTransparency = 1}):Play()
+    TweenService:Create(loadingLabel, TweenInfo.new(0.3, Enum.EasingStyle.QuadIn), {TextTransparency = 1}):Play()
+    TweenService:Create(barBg, TweenInfo.new(0.3, Enum.EasingStyle.QuadIn), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(barFill, TweenInfo.new(0.3, Enum.EasingStyle.QuadIn), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(catPaw, TweenInfo.new(0.3, Enum.EasingStyle.QuadIn), {TextTransparency = 1}):Play()
+end)
+
+task.wait(0.4)
+loadGui:Destroy()
+
+-- ==========================================
+-- 🎀 FENÊTRE COMPACTE DU MENU 🎀
+-- ==========================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "MrBlahaj_MinimalPiano"
+gui.Parent = CoreGui
+gui.ResetOnSpawn = false
+
+local main = Instance.new("Frame")
+main.Name = "MainFrame"
+main.Size = UDim2.new(0, 235, 0, 330)
+main.Position = UDim2.new(0.5, -117, 0.5, -165)
+main.BorderSizePixel = 0
+main.ClipsDescendants = true
+main.Parent = gui
+table.insert(themeRegistry.MainFrames, main)
+
+local mainGradient = Instance.new("UIGradient", main)
+mainGradient.Rotation = 45
+table.insert(themeRegistry.Gradients, mainGradient)
+table.insert(themeRegistry.Corners, Instance.new("UICorner", main))
+table.insert(themeRegistry.Strokes, Instance.new("UIStroke", main))
+
+-- SYSTEME DRAG
+local dragging, dragStart, startPos
+main.InputBegan:Connect(function(input)
+    if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and not bindingMenu then
+        if input.Position.Y - main.AbsolutePosition.Y <= 45 then
+            dragging = true; dragStart = input.Position; startPos = main.Position
+            input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+        end
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- ◢ INDICATEUR VISUEL DE REDIMENSIONNEMENT CLAIR ET ADAPTATIF ◢
+local resizeBtn = Instance.new("TextLabel")
+resizeBtn.Size = UDim2.new(0, 20, 0, 20)
+resizeBtn.Position = UDim2.new(1, -20, 1, -20)
+resizeBtn.BackgroundTransparency = 1
+resizeBtn.Text = "◢"
+resizeBtn.Font = CUTE_FONT
+resizeBtn.TextSize = 16
+resizeBtn.ZIndex = 25
+resizeBtn.Parent = main
+table.insert(themeRegistry.ResizeGrips, resizeBtn)
+
+local resizing, resizeStartSize, resizeStartPos
+resizeBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        resizing = true; resizeStartSize = main.Size; resizeStartPos = input.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then resizing = false end end)
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - resizeStartPos
+        main.Size = UDim2.new(0, math.max(MIN_WIDTH, resizeStartSize.X.Offset + delta.X), 0, math.max(MIN_HEIGHT, resizeStartSize.Y.Offset + delta.Y))
+    end
+end)
+
+-- BARRE EN-TÊTE
+local header = Instance.new("TextLabel")
+header.Size = UDim2.new(1, -50, 0, 45)
+header.Position = UDim2.new(0, 12, 0, 0)
+header.BackgroundTransparency = 1
+header.Text = lang.title
+header.Font = CUTE_FONT
+header.TextSize = 11
+header.TextXAlignment = Enum.TextXAlignment.Left
+header.Parent = main
+table.insert(themeRegistry.Texts, header)
+
+-- BOUTON PARAMÈTRES
+local settingsBtn = Instance.new("TextButton")
+settingsBtn.Size = UDim2.new(0, 35, 0, 35)
+settingsBtn.Position = UDim2.new(1, -42, 0, 5)
+settingsBtn.BackgroundTransparency = 1
+settingsBtn.Text = "🎀"
+settingsBtn.Font = CUTE_FONT
+settingsBtn.TextSize = 15
+settingsBtn.ZIndex = 5
+settingsBtn.Parent = main
+table.insert(themeRegistry.Texts, settingsBtn)
+
+local separatorBar = Instance.new("Frame")
+separatorBar.Size = UDim2.new(1, -24, 0, 1)
+separatorBar.Position = UDim2.new(0, 12, 0, 44)
+separatorBar.BorderSizePixel = 0
+separatorBar.Parent = main
+table.insert(themeRegistry.Separators, separatorBar)
+
+-- ZONE RECHERCHE
+searchBox = Instance.new("TextBox")
+searchBox.Size = UDim2.new(1, -20, 0, 30)
+searchBox.Position = UDim2.new(0, 10, 0, 52)
+searchBox.Text = ""
+searchBox.PlaceholderText = lang.search
+searchBox.PlaceholderColor3 = Color3.fromRGB(180, 155, 165)
+searchBox.Font = CUTE_FONT
+searchBox.TextSize = 10
+searchBox.Parent = main
+table.insert(themeRegistry.Buttons, searchBox)
+table.insert(themeRegistry.Texts, searchBox)
+table.insert(themeRegistry.Corners, Instance.new("UICorner", searchBox))
+table.insert(themeRegistry.Strokes, Instance.new("UIStroke", searchBox))
+
+-- ONGLETS DE SÉLECTION (4 ONGLETS PARFAITEMENT SYMÉTRIQUES)
+local tabsContainer = Instance.new("Frame")
+tabsContainer.Size = UDim2.new(1, -20, 0, 26)
+tabsContainer.Position = UDim2.new(0, 10, 0, 88)
+tabsContainer.BackgroundTransparency = 1
+tabsContainer.Parent = main
+
+local tabsLayout = Instance.new("UIListLayout", tabsContainer)
+tabsLayout.FillDirection = Enum.FillDirection.Horizontal
+tabsLayout.Padding = UDim.new(0, 4)
+tabsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local function createTabButton(text, order)
+    local tBtn = Instance.new("TextButton")
+    tBtn.Size = UDim2.new(0.25, -3, 1, 0)
+    tBtn.Text = text
+    tBtn.Font = CUTE_FONT
+    tBtn.TextSize = 8
+    tBtn.LayoutOrder = order
+    tBtn.Parent = tabsContainer
+    table.insert(themeRegistry.Buttons, tBtn)
+    table.insert(themeRegistry.Texts, tBtn)
+    table.insert(themeRegistry.Corners, Instance.new("UICorner", tBtn))
+    table.insert(themeRegistry.Strokes, Instance.new("UIStroke", tBtn))
+    return tBtn
+end
+
+allTab = createTabButton(lang.allTab, 1)
+favTab = createTabButton(lang.favTab, 2)
+updateTab = createTabButton(lang.updateTab, 3)
+creditTab = createTabButton(lang.creditTab, 4)
+
+allTab.MouseButton1Click:Connect(function() currentTab = "All" filterSongs() end)
+favTab.MouseButton1Click:Connect(function() currentTab = "Fav" filterSongs() end)
+updateTab.MouseButton1Click:Connect(function() currentTab = "Update" filterSongs() end)
+creditTab.MouseButton1Click:Connect(function() currentTab = "Credit" filterSongs() end)
+
+-- CONTENU SCROLLABLE PRINCIPAL (CHANSONS)
+scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1, -20, 1, -128)
+scroll.Position = UDim2.new(0, 10, 0, 120)
+scroll.BackgroundTransparency = 1
+scroll.BorderSizePixel = 0
+scroll.ScrollBarThickness = 1.5
+scroll.Parent = main
+
+local layout = Instance.new("UIListLayout", scroll)
+layout.Padding = UDim.new(0, 5)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- 🔄 ONGLET UPDATE SCROLLABLE
+updateFrame = Instance.new("ScrollingFrame")
+updateFrame.Size = UDim2.new(1, -20, 1, -128)
+updateFrame.Position = UDim2.new(0, 10, 0, 120)
+updateFrame.BackgroundTransparency = 1
+updateFrame.BorderSizePixel = 0
+updateFrame.ScrollBarThickness = 1.5
+updateFrame.Visible = false
+updateFrame.Parent = main
+
+local updateTextLabel = Instance.new("TextLabel")
+updateTextLabel.Size = UDim2.new(1, -10, 0, 500)
+updateTextLabel.BackgroundTransparency = 1
+updateTextLabel.Text = lang.updatesContent
+updateTextLabel.Font = CUTE_FONT
+updateTextLabel.TextSize = 9.5
+updateTextLabel.TextWrapped = true
+updateTextLabel.TextXAlignment = Enum.TextXAlignment.Left
+updateTextLabel.TextYAlignment = Enum.TextYAlignment.Top
+updateTextLabel.Parent = updateFrame
+table.insert(themeRegistry.Texts, updateTextLabel)
+
+-- 🌸 ONGLET CRÉDIT SCROLLABLE
+creditFrame = Instance.new("ScrollingFrame")
+creditFrame.Size = UDim2.new(1, -20, 1, -128)
+creditFrame.Position = UDim2.new(0, 10, 0, 120)
+creditFrame.BackgroundTransparency = 1
+creditFrame.BorderSizePixel = 0
+creditFrame.ScrollBarThickness = 1.5
+creditFrame.Visible = false
+creditFrame.Parent = main
+
+local creditTextLabel = Instance.new("TextLabel")
+creditTextLabel.Size = UDim2.new(1, -10, 0, 500)
+creditTextLabel.BackgroundTransparency = 1
+creditTextLabel.Text = lang.creditsContent
+creditTextLabel.Font = CUTE_FONT
+creditTextLabel.TextSize = 10
+creditTextLabel.TextWrapped = true
+creditTextLabel.TextXAlignment = Enum.TextXAlignment.Left
+creditTextLabel.TextYAlignment = Enum.TextYAlignment.Top
+creditTextLabel.Parent = creditFrame
+table.insert(themeRegistry.Texts, creditTextLabel)
+
+-- COIN CONFIGURATION
+local settingsFrame = Instance.new("ScrollingFrame")
+settingsFrame.Size = UDim2.new(1, -20, 1, -62)
+settingsFrame.Position = UDim2.new(0, 10, 0, 52)
+settingsFrame.BackgroundTransparency = 1
+settingsFrame.BorderSizePixel = 0
+settingsFrame.Visible = false
+settingsFrame.ScrollBarThickness = 2
+settingsFrame.ZIndex = 10
+settingsFrame.Parent = main
+
+local setLayout = Instance.new("UIListLayout", settingsFrame)
+setLayout.Padding = UDim.new(0, 6)
+
+local function createSettingOption(labelTxt, valueDisplay, callback)
+    local container = Instance.new("Frame")
+    container.Size = UDim2.new(1, 0, 0, 38)
+    container.BackgroundTransparency = 1
+    container.ZIndex = 11
+    container.Parent = settingsFrame
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(0.5, -5, 1, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = labelTxt
+    lbl.Font = CUTE_FONT
+    lbl.TextSize = 9
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.ZIndex = 11
+    lbl.Parent = container
+    table.insert(themeRegistry.Texts, lbl)
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.5, 0, 1, 0)
+    btn.Position = UDim2.new(0.5, 0, 0, 0)
+    btn.Text = tostring(valueDisplay)
+    btn.Font = CUTE_FONT
+    btn.TextSize = 9
+    btn.ZIndex = 11
+    btn.Parent = container
+    table.insert(themeRegistry.Buttons, btn)
+    table.insert(themeRegistry.Texts, btn)
+    table.insert(themeRegistry.Corners, Instance.new("UICorner", btn))
+    table.insert(themeRegistry.Strokes, Instance.new("UIStroke", btn))
+    
+    btn.MouseButton1Click:Connect(function() callback(btn) end)
+    return btn
+end
+
+local btnMenu = createSettingOption(lang.shortcut, currentMenuKey.Name, function(btn) bindingMenu = true; btn.Text = "..." end)
+local presetBtn = createSettingOption(lang.preset, Presets[config.currentPresetIdx].Name, function(btn)
+    config.currentPresetIdx = config.currentPresetIdx % #Presets + 1
+    btn.Text = Presets[config.currentPresetIdx].Name
+    applyTheme()
+end)
+local radiusBtn = createSettingOption(lang.radius, config.borderRadius .. "px", function(btn)
+    config.borderRadius = config.borderRadius >= 24 and 0 or config.borderRadius + 4
+    btn.Text = config.borderRadius .. "px"
+    applyTheme()
+end)
+local thicknessBtn = createSettingOption(lang.thickness, config.strokeThickness .. "px", function(btn)
+    config.strokeThickness = config.strokeThickness >= 3 and 0.5 or config.strokeThickness + 0.5
+    btn.Text = config.strokeThickness .. "px"
+    applyTheme()
+end)
+
+local defaultBtnSetting = Instance.new("TextButton")
+defaultBtnSetting.Size = UDim2.new(1, 0, 0, 36)
+defaultBtnSetting.Text = lang.restore
+defaultBtnSetting.Font = CUTE_FONT
+defaultBtnSetting.TextSize = 9
+defaultBtnSetting.ZIndex = 11
+defaultBtnSetting.Parent = settingsFrame
+table.insert(themeRegistry.Buttons, defaultBtnSetting)
+table.insert(themeRegistry.Texts, defaultBtnSetting)
+table.insert(themeRegistry.Corners, Instance.new("UICorner", defaultBtnSetting))
+table.insert(themeRegistry.Strokes, Instance.new("UIStroke", defaultBtnSetting))
+
+defaultBtnSetting.MouseButton1Click:Connect(function()
+    config.currentPresetIdx = 1; config.borderRadius = 16; config.strokeThickness = 1.5
+    presetBtn.Text = Presets[1].Name; radiusBtn.Text = "16px"; thicknessBtn.Text = "1.5px"
+    applyTheme()
+end)
+
+-- BOUTON FLOTTANT MOBILE MIGNON 🐱
+local toggleGui = Instance.new("ScreenGui")
+toggleGui.Name = "MrBlahaj_ToggleButton"
+toggleGui.Parent = CoreGui
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(0, 42, 0, 42)
+toggleBtn.Position = UDim2.new(config.buttonPos[1], config.buttonPos[2], config.buttonPos[3], config.buttonPos[4])
+toggleBtn.Text = "🐱"
+toggleBtn.TextSize = 20
+toggleBtn.Font = CUTE_FONT
+toggleBtn.AutoButtonColor = false
+toggleBtn.Parent = toggleGui
+table.insert(themeRegistry.Buttons, toggleBtn)
+table.insert(themeRegistry.Texts, toggleBtn)
+table.insert(themeRegistry.Corners, Instance.new("UICorner", toggleBtn))
+table.insert(themeRegistry.Strokes, Instance.new("UIStroke", toggleBtn))
+
+local function triggerLockFlash(isLocked)
+    local flashLabel = Instance.new("TextLabel")
+    flashLabel.Size = UDim2.new(1, 0, 1, 0)
+    flashLabel.BackgroundTransparency = 1
+    flashLabel.Text = isLocked and "✨🔒✨" or "✨🔓✨"
+    flashLabel.TextSize = 14
+    flashLabel.Font = CUTE_FONT
+    flashLabel.TextColor3 = Color3.new(1, 1, 1)
+    flashLabel.ZIndex = 50
+    flashLabel.Parent = toggleBtn
+
+    local flashBg = Instance.new("Frame")
+    flashBg.Size = UDim2.new(1, 0, 1, 0)
+    flashBg.BackgroundColor3 = isLocked and Color3.fromRGB(255, 130, 160) or Color3.fromRGB(130, 255, 160)
+    flashBg.BackgroundTransparency = 0.2
+    flashBg.ZIndex = 49
+    flashBg.Parent = toggleBtn
+    Instance.new("UICorner", flashBg).CornerRadius = UDim.new(0, config.borderRadius)
+
+    TweenService:Create(flashLabel, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextTransparency = 1, TextSize = 28}):Play()
+    local tBg = TweenService:Create(flashBg, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundTransparency = 1})
+    tBg:Play()
+    tBg.Completed:Connect(function() flashLabel:Destroy(); flashBg:Destroy() end)
+
+    if mobileLockBtnSetting then mobileLockBtnSetting.Text = isLocked and lang.locked or lang.unlocked end
+end
+
+mobileLockBtnSetting = createSettingOption(lang.mobileBtn, config.buttonLocked and lang.locked or lang.unlocked, function(btn)
+    config.buttonLocked = not config.buttonLocked
+    triggerLockFlash(config.buttonLocked)
+end)
+
+local saveBtnSetting = Instance.new("TextButton")
+saveBtnSetting.Size = UDim2.new(1, 0, 0, 40)
+saveBtnSetting.Text = lang.save
+saveBtnSetting.Font = CUTE_FONT
+saveBtnSetting.TextSize = 9
+saveBtnSetting.ZIndex = 11
+saveBtnSetting.Parent = settingsFrame
+table.insert(themeRegistry.Buttons, saveBtnSetting)
+table.insert(themeRegistry.Texts, saveBtnSetting)
+table.insert(themeRegistry.Corners, Instance.new("UICorner", saveBtnSetting))
+table.insert(themeRegistry.Strokes, Instance.new("UIStroke", saveBtnSetting))
+
+saveBtnSetting.MouseButton1Click:Connect(function()
+    saveConfig()
+    local oldTxt = saveBtnSetting.Text
+    saveBtnSetting.Text = lang.saved
+    task.wait(1.5)
+    saveBtnSetting.Text = oldTxt
+end)
+
+-- GESTION DRAG BOUTON MOBILE
+local btnHolding, btnDragging, btnMovedFar = false, false, false
+local btnPressStartPos, btnDragStartPos, btnFrameStartPos, pressTimeStart = Vector3.new(), Vector2.new(), UDim2.new(), 0
+
+toggleBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        btnHolding = true; btnMovedFar = false; btnPressStartPos = input.Position; pressTimeStart = tick()
+        if not config.buttonLocked then btnDragging = true; btnDragStartPos = input.Position; btnFrameStartPos = toggleBtn.Position end
+        task.spawn(function()
+            task.wait(0.8)
+            if btnHolding and not btnMovedFar then config.buttonLocked = not config.buttonLocked; triggerLockFlash(config.buttonLocked); btnDragging = false end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        if btnHolding then if (input.Position - btnPressStartPos).Magnitude > 8 then btnMovedFar = true end end
+        if btnDragging and not config.buttonLocked then
+            local delta = input.Position - btnDragStartPos
+            local newPos = UDim2.new(btnFrameStartPos.X.Scale, btnFrameStartPos.X.Offset + delta.X, btnFrameStartPos.Y.Scale, btnFrameStartPos.Y.Offset + delta.Y)
+            toggleBtn.Position = newPos
+            config.buttonPos = {newPos.X.Scale, newPos.X.Offset, newPos.Y.Scale, newPos.Y.Offset}
+        end
+    end
+end)
+
+toggleBtn.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        btnHolding = false; btnDragging = false
+        if (tick() - pressTimeStart < 0.4) and not btnMovedFar then main.Visible = not main.Visible end
+    end
+end)
+
+local settingsOpen = false
+settingsBtn.MouseButton1Click:Connect(function()
+    settingsOpen = not settingsOpen
+    if settingsOpen then
+        header.Text = lang.configTitle
+        searchBox.Visible = false; tabsContainer.Visible = false; scroll.Visible = false; updateFrame.Visible = false; creditFrame.Visible = false; settingsFrame.Visible = true; settingsBtn.Text = "🌸"
+    else
+        header.Text = lang.title
+        tabsContainer.Visible = true; settingsFrame.Visible = false; settingsBtn.Text = "🎀"
+        bindingMenu = false; btnMenu.Text = currentMenuKey.Name; filterSongs()
+    end
+end)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if input.UserInputType == Enum.UserInputType.Keyboard then
+        if bindingMenu then
+            currentMenuKey = input.KeyCode; config.menuKey = input.KeyCode.Name; bindingMenu = false; btnMenu.Text = input.KeyCode.Name
+            return
+        end
+        if not gameProcessed and input.KeyCode == currentMenuKey then main.Visible = not main.Visible end
+    end
+end)
+
+if not isfolder("PianoSongs") then makefolder("PianoSongs") end
+local files = listfiles("PianoSongs")
+table.sort(files)
+
+local function updateLayoutOrders()
+    local count = 0
+    for _, item in ipairs(buttonsList) do
+        count = count + 1
+        if table.find(config.favorites, item.rawName) then item.button.LayoutOrder = count - 40000; item.favLabel.Text = "💖" else item.button.LayoutOrder = count; item.favLabel.Text = "🤍" end
+    end
+    filterSongs()
+end
+
+for _, path in ipairs(files) do
+    local name = path:match("^.+/(.+)$") or path:match("^.+\\(.+)$") or path
+    name = name:gsub("%.lua$", ""):gsub("%.txt$", ""):gsub("PianoSongs/", "")
+    local success, content = pcall(function() return readfile(path) end)
+    
+    if success and content and #content > 0 then
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(1, 0, 0, 40)
+        btn.Text = "     " .. name:upper()
+        btn.Font = CUTE_FONT
+        btn.TextSize = 9
+        btn.TextXAlignment = Enum.TextXAlignment.Left
+        btn.Parent = scroll
+        table.insert(themeRegistry.Buttons, btn)
+        table.insert(themeRegistry.Texts, btn)
+        table.insert(themeRegistry.Corners, Instance.new("UICorner", btn))
+        table.insert(themeRegistry.Strokes, Instance.new("UIStroke", btn))
+
+        local favBtn = Instance.new("TextButton")
+        favBtn.Size = UDim2.new(0, 35, 1, 0)
+        favBtn.Position = UDim2.new(1, -35, 0, 0)
+        favBtn.BackgroundTransparency = 1
+        favBtn.Text = "🤍"
+        favBtn.Font = CUTE_FONT
+        favBtn.TextSize = 11
+        favBtn.Parent = btn
+        table.insert(themeRegistry.Texts, favBtn)
+
+        table.insert(buttonsList, {button = btn, name = name:lower(), rawName = name, favLabel = favBtn})
+
+        favBtn.MouseButton1Click:Connect(function()
+            local idx = table.find(config.favorites, name)
+            if idx then table.remove(config.favorites, idx) else table.insert(config.favorites, name) end
+            updateLayoutOrders()
+        end)
+
+        btn.MouseButton1Click:Connect(function()
+            task.spawn(function()
+                local run = loadstring(content)
+                if run then run() end
+                task.wait(0.3)
+                if T_PLAY then pcall(T_PLAY) end
+            end)
+        end)
+    end
+end
+
+updateLayoutOrders()
+applyTheme()
+
+searchBox:GetPropertyChangedSignal("Text"):Connect(filterSongs)
+scroll.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 10)
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() scroll.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 10) end)
+settingsFrame.CanvasSize = UDim2.new(0, 0, 0, setLayout.AbsoluteContentSize.Y + 10)
+setLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() settingsFrame.CanvasSize = UDim2.new(0, 0, 0, setLayout.AbsoluteContentSize.Y + 10) end)
+updateFrame.CanvasSize = UDim2.new(0, 0, 0, updateTextLabel.TextBounds.Y + 20)
+creditFrame.CanvasSize = UDim2.new(0, 0, 0, creditTextLabel.TextBounds.Y + 20)
